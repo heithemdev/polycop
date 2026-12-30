@@ -64,7 +64,7 @@ pnpm --filter @repo/db db:generate
 pnpm --filter @repo/db db:migrate
 ```
 
-Note: `pnpm install` already triggers `db:generate` through `postinstall`, but running generate manually is still safe.
+Note: steps 2 and 3 are only needed to work on `packages/db`. The website does not use the database and needs no environment variable.
 
 ## Essential Commands (From Root)
 

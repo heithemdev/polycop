@@ -1,11 +1,6 @@
 {
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "tui",
-  "globalEnv": [
-    "DATABASE_URL",
-    "DIRECT_URL",
-    "CLOUDINARY_URL"
-  ],
   "tasks": {
     "build": {
       "dependsOn": [
