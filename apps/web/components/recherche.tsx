@@ -5,8 +5,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chercher, lienDoc, moduleDe, nomType } from "@/lib/catalogue";
-import { aller } from "@/lib/etat";
+import { chercher, type Doc, DOCS, lienDoc, moduleDe, nomType } from "@/lib/catalogue";
+import { aller, useListe } from "@/lib/etat";
 import { Icone, Sprite, teinte } from "./pixel";
 import { BoutonIcone } from "./ui";
 
@@ -15,7 +15,11 @@ export function Recherche({ fermer }: { fermer: () => void }) {
   const [i, setI] = useState(0);
   const boite = useRef<HTMLDialogElement>(null);
   const liste = useRef<HTMLUListElement>(null);
-  const trouves = chercher(q);
+  const recents = useListe("recents");
+  // tant que rien n'est tapé, les derniers documents ouverts
+  const trouves = q.trim()
+    ? chercher(q)
+    : recents.map((id) => DOCS.find((d) => d.id === id)).filter((d): d is Doc => !!d);
 
   useEffect(() => boite.current?.showModal(), []);
   useEffect(() => {
@@ -35,7 +39,7 @@ export function Recherche({ fermer }: { fermer: () => void }) {
       onClose={fermer}
       onClick={(e) => e.target === e.currentTarget && fermer()}
       aria-label="Chercher"
-      className="m-0 h-dvh max-h-none w-full max-w-none bg-papier text-encre backdrop:bg-toner/60 lg:bord lg:mx-auto lg:mt-[12vh] lg:h-auto lg:w-[600px]"
+      className="m-0 h-dvh max-h-none w-full max-w-none animate-monter bg-papier text-encre backdrop:animate-fondu backdrop:bg-toner/60 lg:bord lg:mx-auto lg:mt-[12vh] lg:h-fit lg:w-[600px]"
     >
       <div className="flex h-full flex-col lg:max-h-[64vh]">
         <div className="flex h-16 shrink-0 items-center gap-3 border-b-2 border-trait pr-2 pl-4">
@@ -57,11 +61,11 @@ export function Recherche({ fermer }: { fermer: () => void }) {
                 setI((n) => Math.max(0, Math.min(trouves.length - 1, n + pas)));
               } else if (e.key === "Enter") ouvrir(i);
             }}
-            className="h-full min-w-0 flex-1 bg-transparent font-titre text-2xl outline-none placeholder:text-gris/60 [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 bg-transparent font-titre text-2xl outline-none placeholder:text-gris [&::-webkit-search-cancel-button]:hidden"
           />
           <BoutonIcone icone="fermer" nom="Fermer" onClick={fermer} />
         </div>
-        {q && !trouves.length && <p className="p-6 text-gris">Aucun document</p>}
+        {q.trim() && !trouves.length && <p className="p-6 text-gris">Aucun document</p>}
         <ul ref={liste} className="overflow-y-auto overscroll-contain">
           {trouves.map((d, n) => {
             const m = moduleDe(d.m)!;

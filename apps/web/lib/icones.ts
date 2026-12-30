@@ -1,4 +1,4 @@
-// Icônes tirées de pixelarticons 1.8.1 (MIT, Gerrit Halfmann), grille 24 px.
+// Icônes tirées de pixelarticons 1.8.1 (MIT, Gerrit Halfmann), grille 24 px, sauf `contraste`, dessinée ici.
 // Linked files: components/pixel.tsx.
 
 export const ICONES = {
@@ -10,6 +10,7 @@ export const ICONES = {
   gauche: "M16 5v2h-2V5h2zm-4 4V7h2v2h-2zm-2 2V9h2v2h-2zm0 2H8v-2h2v2zm2 2v-2h-2v2h2zm0 0h2v2h-2v-2zm4 4v-2h-2v2h2z",
   droite: "M8 5v2h2V5H8zm4 4V7h-2v2h2zm2 2V9h-2v2h2zm0 2h2v-2h-2v2zm-2 2v-2h2v2h-2zm0 0h-2v2h2v-2zm-4 4v-2h2v2H8z",
   lune: "M6 2h8v2h-2v2h-2V4H6V2ZM4 6V4h2v2H4Zm0 10H2V6h2v10Zm2 2H4v-2h2v2Zm2 2H6v-2h2v2Zm10 0v2H8v-2h10Zm2-2v2h-2v-2h2Zm-2-4h2v4h2v-8h-2v2h-2v2Zm-6 0v2h6v-2h-6Zm-2-2h2v2h-2v-2Zm0 0V6H8v6h2Z",
+  contraste: "M8 0h8v2H8zM4 2h6v2H4zM12 2h8v2H12zM2 4h4v2H2zM12 4h10v2H12zM2 6h2v2H2zM12 6h10v2H12zM0 8h4v2H0zM12 8h12v2H12zM0 10h2v2H0zM12 10h12v2H12zM0 12h2v2H0zM12 12h12v2H12zM0 14h4v2H0zM12 14h12v2H12zM2 16h2v2H2zM12 16h10v2H12zM2 18h4v2H2zM12 18h10v2H12zM4 20h6v2H4zM12 20h8v2H12zM8 22h8v2H8z",
   soleil: "M13 3h-2v2h2V3zm4 2h2v2h-2V5zm-6 6h2v2h-2v-2zm-8 0h2v2H3v-2zm18 0h-2v2h2v-2zM5 5h2v2H5V5zm14 14h-2v-2h2v2zm-8 2h2v-2h-2v2zm-4-2H5v-2h2v2zM9 7h6v2H9V7zm0 8H7V9h2v6zm0 0v2h6v-2h2V9h-2v6H9z",
   maison: "M14 2h-4v2H8v2H6v2H4v2H2v2h2v10h7v-6h2v6h7V12h2v-2h-2V8h-2V6h-2V4h-2V2zm0 2v2h2v2h2v2h2v2h-2v8h-3v-6H9v6H6v-8H4v-2h2V8h2V6h2V4h4z",
   epingle: "M18 2H6v2h12v16h-2v-2h-2v-2h-4v2H8v2H6V2H4v20h4v-2h2v-2h4v2h2v2h4V2h-2z",

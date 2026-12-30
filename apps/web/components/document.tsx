@@ -8,13 +8,16 @@ import { type Doc, estCorrige, lienDoc, poids, urlApercu, urlDoc } from "@/lib/c
 import { useListe } from "@/lib/etat";
 import { Lien } from "./ui";
 
-export const Tampon = ({ anime = false }: { anime?: boolean }) => (
+export const Tampon = ({ anime = false, vide = false }: { anime?: boolean; vide?: boolean }) => (
   <span
-    className={`inline-block -rotate-12 border-2 border-[#b8261f] bg-white/85 px-1.5 font-titre text-xl leading-tight text-[#b8261f] ${anime ? "animate-tampon" : ""}`}
+    className={`inline-block -rotate-12 border-2 px-1.5 font-titre text-xl leading-tight ${vide ? "border-dashed border-gris text-gris" : "border-[#b8261f] bg-[#f7f8fa] text-[#b8261f]"} ${anime ? "animate-tampon" : ""}`}
   >
     Vu
   </span>
 );
+
+// survoler une feuille la prépare, mais traverser la page avec la souris ne charge rien
+let survol = 0;
 
 export function Feuille({
   doc,
@@ -36,18 +39,21 @@ export function Feuille({
       href={href}
       aria-current={actif ? "true" : undefined}
       onPointerEnter={(e) => {
+        clearTimeout(survol);
         if (e.pointerType === "mouse")
-          void import("@/lib/board").then((m) => m.ouvrir(urlDoc(doc))).catch(() => {});
+          survol = window.setTimeout(
+            () => void import("@/lib/board").then((m) => m.ouvrir(urlDoc(doc))).catch(() => {}),
+            120,
+          );
       }}
-      className={`group flex items-center gap-3.5 p-1.5 transition-colors hover:bg-creux aria-[current]:bg-creux ${grand}`}
+      onPointerLeave={() => clearTimeout(survol)}
+      className={`group flex scroll-my-24 items-center gap-3.5 p-1.5 transition-colors hover:bg-creux aria-[current]:bg-creux ${grand}`}
     >
       <span className={`flex aspect-[1/1.3] w-14 shrink-0 ${compact ? "items-center" : "items-center lg:w-full lg:items-end"}`}>
         <span
-          className={`relative block max-h-full w-full overflow-clip bg-white shadow-[0_0_0_2px_var(--color-toner)] transition-transform duration-150 ease-[steps(3)] ${compact ? "" : "lg:group-hover:-translate-y-1.5"}`}
-          style={{
-            aspectRatio: 1 / Math.min(doc.ratio, 1.3),
-            ...(actif ? {} : { viewTransitionName: `d-${doc.id}`, viewTransitionClass: "vignette" }),
-          }}
+          data-vt={doc.id}
+          className={`voile relative block max-h-full w-full overflow-clip bg-white shadow-[0_0_0_2px_var(--contour)] transition-transform duration-150 ease-[steps(3)] ${compact ? "" : "lg:group-hover:-translate-y-1.5"}`}
+          style={{ aspectRatio: 1 / Math.min(doc.ratio, 1.3) }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- aperçus déjà en webp de 280 px */}
           <img

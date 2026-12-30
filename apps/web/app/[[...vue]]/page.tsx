@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { App } from "@/components/app";
-import { ANNEES, MODULES, moduleDe } from "@/lib/catalogue";
+import { ANNEES, MODULES, moduleDe, titreDe } from "@/lib/catalogue";
 
 type Props = { params: Promise<{ vue?: string[] }> };
 
@@ -23,11 +23,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { vue = [] } = await params;
-  if (vue[0] === "labo") return { title: "Le labo" };
-  if (vue[0] === "mes-docs") return { title: "Mes docs" };
-  const m = vue[2] && moduleDe(vue[2]);
-  if (m) return { title: `${m.nom} ${vue[1]}` };
-  return vue[0] ? { title: `Semestre ${vue[0][1]}, ${vue[1]}` } : {};
+  const title = titreDe(`/${vue.join("/")}`);
+  return title ? { title } : {};
 }
 
 export default async function Page({ params }: Props) {

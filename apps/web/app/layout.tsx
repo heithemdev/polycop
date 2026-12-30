@@ -22,11 +22,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#dfe2dc",
 };
 
-// Avant le premier affichage : thème choisi, et intro une seule fois par session.
-const AVANT = `(()=>{const r=document.documentElement;try{const t=localStorage.getItem("polycop:theme");r.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"nuit":"jour");if(sessionStorage.getItem("polycop:intro")||location.pathname!=="/")r.dataset.intro="non";sessionStorage.setItem("polycop:intro","1")}catch{r.dataset.theme="jour"}})()`;
+// Avant le premier affichage : thème choisi, couleur de la barre du navigateur, intro une seule fois
+// par session, et animations allégées sur un téléphone modeste ou en économie de données.
+const AVANT = `(()=>{const r=document.documentElement,n=navigator,g=n.deviceMemory;if(g<=2||g&&n.hardwareConcurrency<=4&&matchMedia("(pointer: coarse)").matches||n.connection?.saveData)r.dataset.leger="";try{const t=localStorage.getItem("polycop:theme");r.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"nuit":"jour");if(sessionStorage.getItem("polycop:intro")||location.pathname!=="/")r.dataset.intro="non";sessionStorage.setItem("polycop:intro","1")}catch{r.dataset.theme="jour"}const m=document.createElement("meta");m.name="theme-color";m.content=getComputedStyle(document.body).backgroundColor;document.head.append(m)})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -4,11 +4,10 @@
 
 "use client";
 
-import { ANNEES, type Annee, DOCS, MODULES, type Semestre } from "@/lib/catalogue";
-import { basculerTheme } from "@/lib/etat";
+import { ANNEES, type Annee, anneeDe, DOCS, MODULES, type Semestre } from "@/lib/catalogue";
 import type { IconeName } from "@/lib/icones";
 import { Icone, Sprite, teinte } from "./pixel";
-import { BoutonIcone, Lien, Onglets } from "./ui";
+import { BoutonTheme, Lien, Onglets } from "./ui";
 
 const ligne =
   "flex h-9 items-center gap-3 px-2 text-[15px] transition-colors hover:bg-creux aria-[current]:bg-encre aria-[current]:text-papier";
@@ -26,7 +25,7 @@ export function Rail({
 }) {
   const suite = chemin.split("/")[3];
   return (
-    <aside className="hidden min-h-0 flex-col gap-5 overflow-y-auto border-r-2 border-toner bg-papier p-4 lg:flex nuit:border-black">
+    <aside className="hidden min-h-0 flex-col gap-5 overflow-y-auto border-r-2 border-contour bg-papier p-4 lg:flex">
       <Lien href="/" className="flex items-center gap-2.5">
         <Sprite nom="logo" className="size-9" />
         <span className="font-titre text-3xl leading-none">Polycop</span>
@@ -46,7 +45,7 @@ export function Rail({
           options={(["s1", "s2"] as const).map((s) => ({
             id: s,
             nom: `S${s[1]}`,
-            href: `/${s}/${lieu.a}`,
+            href: `/${s}/${semestre && s === lieu.s ? lieu.a : anneeDe(s, lieu.a)}`,
           }))}
         />
         {semestre && (
@@ -74,7 +73,7 @@ export function Rail({
               <span style={teinte(m.papier)} className="grid size-6 shrink-0 place-items-center bg-(--p)">
                 <Sprite nom={m.slug} className="size-4" />
               </span>
-              <span className="truncate">{m.nom}</span>
+              <span className="truncate">{m.bref}</span>
               <span className="ml-auto text-xs tabular-nums opacity-70">{n || ""}</span>
             </Lien>
           );
@@ -92,7 +91,7 @@ export function Rail({
           >
             <Icone nom="labo" className="size-5" /> Le labo
           </Lien>
-          <BoutonIcone icone="lune" nom="Changer de thème" onClick={basculerTheme} />
+          <BoutonTheme />
         </div>
       </div>
     </aside>
@@ -111,7 +110,7 @@ export function BarreBas({ chemin, chercher }: { chemin: string; chercher: () =>
   return (
     <nav
       aria-label="Navigation"
-      className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(4rem+env(safe-area-inset-bottom))] border-t-2 border-toner bg-papier pb-[env(safe-area-inset-bottom)] lg:hidden nuit:border-black"
+      className="arr-pied fixed inset-x-0 bottom-0 z-30 flex h-[calc(4rem+env(safe-area-inset-bottom))] border-t-2 border-contour bg-papier pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {liens.map(({ icone, nom, href, actif }) => {
         const contenu = (

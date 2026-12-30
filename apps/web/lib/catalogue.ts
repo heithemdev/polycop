@@ -5,7 +5,7 @@
 import data from "./catalogue.json";
 import { MODULES, type Semestre } from "./modules";
 
-export { MODULES, type Papier, type Semestre } from "./modules";
+export { azur, canari, MODULES, type Papier, type Semestre } from "./modules";
 export type Annee = "2025" | "2026";
 export type TypeDoc = "cours" | "td" | "tp" | "interro" | "examen" | "autres" | "pdf";
 
@@ -35,6 +35,11 @@ export const TYPES: { id: TypeDoc; nom: string }[] = [
 
 export type Module = (typeof MODULES)[number];
 export type ModuleSlug = Module["slug"];
+
+/** L'année voulue si la moitié des modules y ont des documents, sinon la plus récente dans ce cas. */
+export const anneeDe = (s: Semestre, voulue: Annee = ANNEES[0]!) =>
+  [voulue, ...ANNEES].find((a) => new Set(DOCS.filter((d) => d.s === s && d.a === a).map((d) => d.m)).size >= 3) ??
+  voulue;
 
 export const moduleDe = (slug: string) => MODULES.find((m) => m.slug === slug);
 export const nomType = (t: TypeDoc) => TYPES.find((x) => x.id === t)!.nom;
@@ -69,4 +74,15 @@ export function chercher(q: string, max = 40) {
   // Sans document qui contient tous les mots, on montre les plus proches.
   const mieux = Math.max(...notes);
   return mieux ? DOCS.filter((_, i) => notes[i] === mieux).slice(0, max) : [];
+}
+
+/** Titre de l'onglet pour une adresse. */
+export function titreDe(url: string) {
+  const [chemin = "", id] = url.split("#");
+  const [s = "", a, slug] = chemin.slice(1).split("/");
+  const m = slug && moduleDe(slug);
+  const d = id && DOCS.find((x) => x.id === id);
+  if (d) return `${d.titre}, ${moduleDe(d.m)!.bref}`;
+  if (m) return `${m.nom} ${a}`;
+  return { "": "", labo: "Le labo", "mes-docs": "Mes docs" }[s] ?? `Semestre ${s[1]}, ${a}`;
 }

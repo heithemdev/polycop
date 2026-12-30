@@ -15,11 +15,11 @@ import { BoutonIcone, classeBouton } from "./ui";
 const etiquette = (d: Doc) =>
   d.t === "pdf" ? (estCorrige(d) ? "Corrigé PDF" : "Version PDF") : estCorrige(d) ? "Corrigé" : "Original";
 
-function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transition?: boolean }) {
+function Table({ doc, focus }: { doc: Doc; focus: boolean }) {
   const hote = useRef<HTMLDivElement>(null);
   const board = useRef<Board>(null);
   const [etat, setEtat] = useState<Etat>();
-  const [sombre, setSombre] = useState(false);
+  const sombre = useListe("reglages").includes("sombre");
   const [copie, setCopie] = useState<boolean | null>(null);
   const [essai, setEssai] = useState(0);
 
@@ -36,7 +36,8 @@ function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transitio
   useEffect(() => {
     if (!focus) return;
     const f = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.("input,dialog,button,a") && e.key === " ") return;
+      const cible = e.target as Element;
+      if (cible.closest?.("input") || (e.key === " " && cible.closest?.("button,a"))) return;
       if (document.querySelector("dialog[open]")) return;
       board.current?.touchePressee(e);
     };
@@ -51,10 +52,17 @@ function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transitio
         ref={hote}
         role="document"
         aria-label={doc.titre}
-        style={transition ? { viewTransitionName: `d-${doc.id}`, viewTransitionClass: "vignette" } : undefined}
+        data-vt={focus ? doc.id : undefined}
         className={`absolute inset-0 cursor-grab touch-none overflow-clip select-none data-tenu:cursor-grabbing ${sombre ? "[&_.feuille]:bg-black [&_.feuille]:invert [&_.feuille]:hue-rotate-180" : ""}`}
       />
       {etat && !etat.erreur && <Lampe hote={hote} etat={etat} />}
+      {doc.pages > 1 && (
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-1 origin-left bg-encre transition-transform duration-200 ease-[steps(4)]"
+          style={{ transform: `scaleX(${(etat?.page ?? 1) / doc.pages})` }}
+        />
+      )}
       {etat?.erreur && (
         <div className="absolute inset-0 grid place-content-center justify-items-center gap-4 bg-fond/90">
           <p className="font-titre text-3xl">Bourrage papier</p>
@@ -63,22 +71,20 @@ function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transitio
           </button>
         </div>
       )}
-      <div className="bord absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center bg-papier [--bord:var(--encre)]">
+      <div className="bord absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 items-center bg-papier">
         <span className="hidden sm:contents">
-          <BoutonIcone icone="moins" nom="Dézoomer" onClick={() => b().glisserZoom(1 / 1.4)} />
+          <BoutonIcone icone="moins" nom="Dézoomer" title="Dézoomer, touche −" onClick={() => b().glisserZoom(1 / 1.4)} />
           <button
             type="button"
             onClick={() => b().cadrer()}
-            title="Ajuster à l'écran"
+            title="Ajuster à l'écran, touche 0"
             className="h-11 w-14 text-center text-sm tabular-nums hover:bg-creux lg:h-9"
           >
             {Math.round((etat?.zoom ?? 1) * 100)} %
           </button>
-          <BoutonIcone icone="plus" nom="Zoomer" onClick={() => b().glisserZoom(1.4)} />
+          <BoutonIcone icone="plus" nom="Zoomer" title="Zoomer, touche +" onClick={() => b().glisserZoom(1.4)} />
         </span>
-        <span className="min-w-16 px-3 text-center text-sm whitespace-nowrap tabular-nums">
-          {etat?.page ?? 1} / {doc.pages}
-        </span>
+        <SautPage page={etat?.page ?? 1} pages={doc.pages} aller={(n) => b().aller(n)} />
         {doc.pages > 1 && (
           <BoutonIcone
             icone={etat?.planche ? "colonne" : "planche"}
@@ -86,7 +92,12 @@ function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transitio
             onClick={() => b().basculerPlanche()}
           />
         )}
-        <BoutonIcone icone="lune" nom="Papier sombre" actif={sombre} onClick={() => setSombre((v) => !v)} />
+        <BoutonIcone
+          icone="contraste"
+          nom="Papier sombre"
+          actif={sombre}
+          onClick={() => basculer("reglages", "sombre")}
+        />
         <BoutonIcone
           icone={copie ? "coche" : copie === false ? "fermer" : "copier"}
           nom="Copier le texte de la page"
@@ -97,6 +108,36 @@ function Table({ doc, focus, transition }: { doc: Doc; focus: boolean; transitio
         />
       </div>
     </div>
+  );
+}
+
+/** Numéro de page, à remplacer pour y aller directement. */
+function SautPage({ page, pages, aller }: { page: number; pages: number; aller: (n: number) => void }) {
+  if (pages === 1) return <span className="px-3 text-sm">1 page</span>;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        (document.activeElement as HTMLElement).blur();
+      }}
+      className="flex h-11 items-center px-2 text-sm whitespace-nowrap tabular-nums lg:h-9"
+    >
+      <input
+        key={page}
+        defaultValue={page}
+        inputMode="numeric"
+        aria-label={`Page, sur ${pages}`}
+        title="Aller à une page"
+        onFocus={(e) => e.target.select()}
+        onBlur={(e) => {
+          const n = parseInt(e.target.value, 10);
+          e.target.value = String(page);
+          if (n && n !== page) aller(n);
+        }}
+        className="mr-1.5 h-7 w-9 bg-creux text-center"
+      />
+      / {pages}
+    </form>
   );
 }
 
@@ -119,7 +160,17 @@ function Lampe({ hote, etat }: { hote: React.RefObject<HTMLDivElement | null>; e
   );
 }
 
-export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
+export function Viewer({
+  doc,
+  fermer,
+  large,
+  setLarge,
+}: {
+  doc: Doc;
+  fermer: () => void;
+  large: boolean;
+  setLarge: (v: boolean) => void;
+}) {
   const [cote, setCote] = useState<Doc | null>(null);
   const [frais, setFrais] = useState(false);
   const vu = useListe("vus").includes(doc.id);
@@ -129,19 +180,23 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
   useEffect(() => noterRecent(doc.id), [doc.id]);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) fermer();
+      if (document.querySelector("dialog[open]") || (e.target as Element).closest?.("input")) return;
+      if (e.key === "Escape") fermer();
+      else if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey) setLarge(!large);
     };
     addEventListener("keydown", f);
     return () => removeEventListener("keydown", f);
-  }, [fermer]);
+  }, [fermer, large, setLarge]);
 
   return (
-    <section className="fixed inset-0 z-40 flex min-h-0 flex-col bg-fond lg:static lg:border-l-2 lg:border-toner nuit:lg:border-black">
-      <header className="flex h-14 shrink-0 items-center gap-1 border-b-2 border-toner bg-papier px-1.5 pt-[env(safe-area-inset-top)] nuit:border-black">
-        <BoutonIcone icone="gauche" nom="Fermer" onClick={fermer} />
+    <section
+      className={`fixed inset-0 z-40 flex min-h-0 flex-col bg-fond lg:static ${large ? "" : "lg:border-l-2 lg:border-contour"}`}
+    >
+      <header className="flex h-14 shrink-0 items-center gap-1 border-b-2 border-contour bg-papier px-1.5 pt-[env(safe-area-inset-top)]">
+        <BoutonIcone icone="fermer" nom="Fermer" title="Fermer, Échap" onClick={fermer} />
         <h2 className="min-w-0 truncate pr-2 leading-tight">
           <span className="block truncate font-titre text-2xl leading-none lg:text-[26px]">{doc.titre}</span>
-          <span className="block truncate text-xs text-gris lg:hidden">{moduleDe(doc.m)!.nom}</span>
+          <span className="block truncate text-xs text-gris lg:hidden">{moduleDe(doc.m)!.bref}</span>
         </h2>
         <div className="ml-auto flex items-center">
           <BoutonIcone
@@ -149,6 +204,7 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
             nom="Épingler"
             actif={epingle}
             onClick={() => basculer("epingles", doc.id)}
+            className="aria-pressed:[&>svg]:animate-saut"
           />
           <button
             type="button"
@@ -158,7 +214,7 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
             onClick={() => (setFrais(!vu), basculer("vus", doc.id))}
             className="grid h-11 w-14 place-items-center hover:bg-creux lg:h-9"
           >
-            {vu ? <Tampon anime={frais} /> : <Icone nom="coche" className="size-6 lg:size-5" />}
+            <Tampon key={String(vu)} anime={vu && frais} vide={!vu} />
           </button>
           <a
             href={urlDoc(doc)}
@@ -169,6 +225,15 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
           >
             <Icone nom="telecharger" className="size-6 lg:size-5" />
           </a>
+          <span className="hidden lg:block">
+            <BoutonIcone
+              icone="ajuster"
+              nom="Lecture en grand"
+              title="Lecture en grand, touche F"
+              actif={large}
+              onClick={() => setLarge(!large)}
+            />
+          </span>
         </div>
       </header>
       {liens.length > 1 && (
@@ -178,13 +243,13 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
               key={d.id}
               type="button"
               aria-pressed={d.id === doc.id}
-              onClick={() => aller(`${location.pathname}#${d.id}`, { remplacer: true })}
+              onClick={() => aller(`${location.pathname}#${d.id}`)}
               className="h-8 shrink-0 px-3 font-titre text-xl leading-none whitespace-nowrap text-gris hover:text-encre aria-pressed:bg-encre aria-pressed:text-papier"
             >
               {etiquette(d)}
             </button>
           ))}
-          <span className="ml-auto hidden xl:flex">
+          <span className="ml-auto hidden lg:flex">
             {liens
               .filter((d) => d.id !== doc.id)
               .map((d) => (
@@ -192,7 +257,10 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
                   key={d.id}
                   type="button"
                   aria-pressed={cote?.id === d.id}
-                  onClick={() => setCote(cote?.id === d.id ? null : d)}
+                  onClick={() => {
+                    setCote(cote?.id === d.id ? null : d);
+                    if (cote?.id !== d.id) setLarge(true);
+                  }}
                   className="flex h-8 items-center gap-2 px-3 font-titre text-xl leading-none whitespace-nowrap hover:bg-creux aria-pressed:bg-[#f6d44b] aria-pressed:text-toner"
                 >
                   <Icone nom="comparer" className="size-5" /> {etiquette(d)} à côté
@@ -202,9 +270,9 @@ export function Viewer({ doc, fermer }: { doc: Doc; fermer: () => void }) {
         </div>
       )}
       <div className="flex min-h-0 flex-1">
-        <Table doc={doc} focus transition />
+        <Table doc={doc} focus />
         {cote && (
-          <div className="hidden min-w-0 flex-1 border-l-2 border-toner xl:flex">
+          <div className="hidden min-w-0 flex-1 border-l-2 border-contour lg:flex">
             <Table key={cote.id} doc={cote} focus={false} />
           </div>
         )}

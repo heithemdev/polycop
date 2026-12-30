@@ -18,8 +18,8 @@ export function MesDocs({ compact, actif }: { compact: boolean; actif?: string }
     { nom: "Récents", docs: trouver(useListe("recents")) },
   ].filter((g) => g.docs.length);
   return (
-    <div className={compact ? "p-2" : "px-3 py-5 lg:px-10 lg:py-10"}>
-      <h1 className={`px-1.5 font-titre leading-none ${compact ? "py-2 text-2xl" : "text-4xl lg:text-6xl"}`}>
+    <div className={compact ? "p-2" : "px-3 py-5 lg:px-10 lg:py-8"}>
+      <h1 className={`px-1.5 font-titre leading-none ${compact ? "py-2 text-2xl" : "text-4xl lg:text-5xl"}`}>
         Mes docs
       </h1>
       {!groupes.length && (

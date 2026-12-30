@@ -1,17 +1,19 @@
 // components/accueil.tsx
 // Première vue : deux ramettes de papier, une par semestre.
-// Linked files: components/pixel.tsx, lib/catalogue.ts.
+// Les classes arr-* la font arriver pendant l'intro.
+// Linked files: components/pixel.tsx, components/intro.tsx, app/globals.css, lib/catalogue.ts.
 
 "use client";
 
-import { DOCS, lienDoc, MODULES, moduleDe, type Semestre } from "@/lib/catalogue";
-import { basculerTheme, useListe } from "@/lib/etat";
-import { Dossier, Icone, Sprite } from "./pixel";
-import { BoutonIcone, Lien } from "./ui";
+import type { CSSProperties } from "react";
+import { anneeDe, azur, canari, DOCS, lienDoc, MODULES, moduleDe, type Papier, type Semestre } from "@/lib/catalogue";
+import { useListe } from "@/lib/etat";
+import { bande, Dossier, Icone, Sprite, teinte } from "./pixel";
+import { BoutonIcone, BoutonTheme, Lien } from "./ui";
 
-const RAMETTES: { s: Semestre; fond: string }[] = [
-  { s: "s1", fond: "#f6d44b" },
-  { s: "s2", fond: "#8ec9ec" },
+const RAMETTES: { s: Semestre; papier: Papier }[] = [
+  { s: "s1", papier: canari },
+  { s: "s2", papier: azur },
 ];
 // L'éventail de dossiers, du fond vers l'avant.
 const EVENTAIL = [
@@ -27,8 +29,8 @@ export function Accueil({ chercher }: { chercher: () => void }) {
   const recents = useListe("recents");
   const dernier = DOCS.find((d) => d.id === recents[0]);
   return (
-    <main className="flex h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <header className="flex h-16 shrink-0 items-center gap-3 px-4 lg:h-20 lg:px-8">
+    <main className="flex h-dvh flex-col overflow-clip pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <header className="arr-tete flex h-16 shrink-0 items-center gap-3 bg-fond px-4 lg:h-20 lg:px-8">
         <Sprite nom="logo" className="size-9 lg:size-11" />
         <h1 className="font-titre text-3xl leading-none lg:text-4xl">Choisis ton semestre</h1>
         <div className="ml-auto flex items-center gap-1">
@@ -44,21 +46,21 @@ export function Accueil({ chercher }: { chercher: () => void }) {
             </Lien>
           )}
           <span className="hidden lg:block">
-            <BoutonIcone icone="chercher" nom="Chercher" onClick={chercher} />
+            <BoutonIcone icone="chercher" nom="Chercher" title="Chercher, Ctrl K" onClick={chercher} />
           </span>
-          <BoutonIcone icone="lune" nom="Changer de thème" onClick={basculerTheme} />
+          <BoutonTheme />
         </div>
       </header>
-      <div className="grid min-h-0 flex-1 grid-rows-2 lg:grid-cols-2 lg:grid-rows-1">
-        {RAMETTES.map(({ s, fond }) => (
+      <div className="arr-choc grid min-h-0 flex-1 grid-rows-2 lg:grid-cols-2 lg:grid-rows-1">
+        {RAMETTES.map(({ s, papier }) => (
           <Lien
             key={s}
-            href={`/${s}/2026`}
+            href={`/${s}/${anneeDe(s)}`}
             aria-label={`Semestre ${s[1]}`}
-            className="group @container-[size] relative overflow-clip border-t-2 border-toner text-toner outline-offset-[-6px] lg:odd:border-r-2"
-            style={{ background: fond }}
+            className={`${bande} arr-${s} group @container-[size] relative overflow-clip border-t-2 border-contour outline-offset-[-6px] lg:odd:border-r-2`}
+            style={teinte(papier)}
           >
-            <span className="absolute left-4 top-1 font-titre text-[min(46cqh,40cqw)] leading-[0.9] lg:left-8 lg:top-4 lg:text-[min(44cqh,52cqw)]">
+            <span className="arr-numero absolute left-4 top-1 font-titre text-[min(46cqh,40cqw)] leading-[0.9] lg:left-8 lg:top-4 lg:text-[min(44cqh,52cqw)]">
               S{s[1]}
             </span>
             <span className="absolute right-0 bottom-0 h-full w-[66%] lg:h-[62%] lg:w-full">
@@ -67,7 +69,8 @@ export function Accueil({ chercher }: { chercher: () => void }) {
                   key={m.slug}
                   papier={m.papier}
                   embleme={m.slug}
-                  className={`absolute w-[49%] transition-transform duration-200 ease-[steps(5)] lg:w-[37%] ${EVENTAIL[i]}`}
+                  style={{ "--i": i } as CSSProperties}
+                  className={`arr-dossier absolute w-[49%] transition-transform duration-200 ease-[steps(5)] lg:w-[37%] ${EVENTAIL[i]}`}
                 />
               ))}
             </span>

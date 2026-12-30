@@ -5,10 +5,10 @@
 "use client";
 
 import { useState } from "react";
-import { type Annee, DOCS, estFiche, lienDoc, type Module, TYPES, type TypeDoc } from "@/lib/catalogue";
+import { type Annee, ANNEES, DOCS, estFiche, lienDoc, type Module, TYPES, type TypeDoc } from "@/lib/catalogue";
 import { Feuille } from "./document";
-import { Icone, Sprite, teinte } from "./pixel";
-import { Lien } from "./ui";
+import { bande, Dossier, Icone, Sprite, teinte } from "./pixel";
+import { classeBouton, Lien } from "./ui";
 import { ZipBouton } from "./zip-bouton";
 
 export function ModuleVue({
@@ -22,7 +22,7 @@ export function ModuleVue({
   actif?: string;
   compact: boolean;
 }) {
-  const [type, setType] = useState<TypeDoc | null>(null);
+  const [type, setType] = useState<TypeDoc | null>(); // undefined : pas encore filtré
   const docs = DOCS.filter((d) => d.m === m.slug && d.a === annee);
   // la fiche vaut pour le module entier, quelle que soit l'année affichée
   const fiche = DOCS.find((d) => d.m === m.slug && estFiche(d));
@@ -31,24 +31,34 @@ export function ModuleVue({
     docs: docs.filter((d) => d.t === t.id && !estFiche(d)),
   })).filter((g) => g.docs.length);
   const choisi = groupes.some((g) => g.id === type) ? type : null;
+  const ailleurs = !docs.length && ANNEES.find((a) => DOCS.some((d) => d.m === m.slug && d.a === a));
+  const lienFiche = fiche && (fiche.a === annee ? lienDoc(fiche) : `/${m.s}/${annee}/${m.slug}#${fiche.id}`);
   const montres = choisi ? groupes.filter((g) => g.id === choisi) : groupes;
 
   return (
     <div style={teinte(m.papier)}>
       <header
-        className={`flex items-center gap-3 border-b-2 border-toner bg-(--p) px-4 text-toner ${compact ? "h-14" : "h-16 lg:h-28 lg:gap-5 lg:px-10"}`}
+        className={`flex items-center gap-2 border-b-2 border-contour px-4 ${bande} ${compact ? "h-14" : "h-16 lg:h-20 lg:gap-4 lg:px-10"}`}
       >
         <Lien href={`/${m.s}/${annee}`} aria-label="Retour aux modules" className={compact ? "" : "lg:hidden"}>
           <Icone nom="gauche" className="size-7" />
         </Lien>
-        {!compact && <Sprite nom={m.slug} className="size-9 lg:size-16" />}
+        {!compact && <Dossier papier={m.papier} embleme={m.slug} className="w-12 shrink-0 lg:w-16" />}
         <h1
-          className={`min-w-0 font-titre leading-[0.9] ${compact ? "truncate text-2xl" : "text-[26px] lg:text-5xl"}`}
+          className={`min-w-0 font-titre leading-[0.9] ${compact ? "truncate text-2xl" : "text-2xl lg:text-[40px]"}`}
         >
-          {m.nom}
+          <span className={compact ? "" : "lg:hidden"}>{m.bref}</span>
+          {!compact && <span className="hidden lg:inline">{m.nom}</span>}
         </h1>
         {!compact && (
-          <div className="ml-auto [--bord:var(--color-toner)]">
+          <div className="ml-auto flex shrink-0 gap-4">
+            {lienFiche && (
+              <span className="hidden lg:block">
+                <Lien href={lienFiche} className={classeBouton}>
+                  <Icone nom="pdf" className="size-5" /> Fiche express
+                </Lien>
+              </span>
+            )}
             <ZipBouton key={`${m.slug}${annee}`} docs={docs} nom={`${m.nom} ${annee}`} />
           </div>
         )}
@@ -77,14 +87,14 @@ export function ModuleVue({
       )}
 
       <div className={compact ? "p-2 pb-8" : "px-3 pt-4 lg:px-10 lg:pt-8 lg:pb-16"}>
-        {fiche && !choisi && (
+        {fiche && lienFiche && !choisi && (
           <Lien
-            href={fiche.a === annee ? lienDoc(fiche) : `/${m.s}/${annee}/${m.slug}#${fiche.id}`}
+            href={lienFiche}
             aria-current={fiche.id === actif ? "true" : undefined}
-            className={`bord m-0.5 flex items-center gap-3 bg-(--p) text-toner transition-transform active:translate-y-px ${compact ? "mb-4 h-11 px-3" : "mb-7 h-14 px-4 lg:mb-10 lg:h-16 lg:max-w-md"}`}
+            className={`bord m-0.5 flex items-center gap-3 transition-transform active:translate-y-px active:[--haut:var(--bas)] ${bande} ${compact ? "mb-4 h-11 px-3" : "mb-7 h-14 px-4 lg:hidden"}`}
           >
             <Icone nom="pdf" className={compact ? "size-5" : "size-7"} />
-            <span className={`font-titre leading-none ${compact ? "text-xl" : "text-2xl lg:text-3xl"}`}>
+            <span className={`font-titre leading-none ${compact ? "text-xl" : "text-2xl"}`}>
               Fiche express
             </span>
             <span className="ml-auto text-sm tabular-nums">{fiche.pages} p.</span>
@@ -95,11 +105,19 @@ export function ModuleVue({
           <div className="grid justify-items-center gap-4 py-20 text-center">
             <Sprite nom="boite" className="size-24" />
             <p className="font-titre text-3xl">Rien en {annee} pour l&apos;instant</p>
+            {ailleurs && (
+              <Lien href={`/${m.s}/${ailleurs}/${m.slug}`} className={classeBouton}>
+                Voir {ailleurs}
+              </Lien>
+            )}
           </div>
         )}
 
         {montres.map((g) => (
-          <section key={g.id} className={compact ? "mb-4" : "mb-8 lg:mb-12"}>
+          <section
+            key={`${type}${g.id}`}
+            className={`${compact ? "mb-4" : "mb-8 lg:mb-12"} ${type === undefined ? "" : "animate-monter"}`}
+          >
             {!choisi && (
               <h2
                 className={`flex items-center gap-2 font-titre leading-none ${compact ? "mb-1 px-1.5 text-xl" : "mb-2 px-1.5 text-3xl lg:mb-5 lg:px-0"}`}

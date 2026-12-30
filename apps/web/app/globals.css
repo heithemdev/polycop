@@ -8,27 +8,37 @@
 @custom-variant nuit (&:where([data-theme="nuit"], [data-theme="nuit"] *));
 
 :root {
-  --fond: #dfe2dc;
-  --papier: #fbfcf9;
-  --creux: #eceee8;
-  --encre: #1b1c22;
-  --gris: #565961;
-  --trait: rgb(27 28 34 / 0.14);
+  --fond: #d9dce1;
+  --papier: #f1f3f6;
+  --creux: #e3e6eb;
+  --encre: #22242c;
+  --gris: #555964;
+  --trait: rgb(34 36 44 / 0.14);
   --bic: #2b3fd0;
   --rouge: #b8261f;
+  --contour: #22242c;
+  --haut: rgb(255 255 255 / 0.75); /* arête éclairée des boutons */
+  --bas: rgb(34 36 44 / 0.13); /* arête à l'ombre */
+  --voile: rgb(34 36 44 / 0.035); /* adoucit le blanc pur des pages */
   color-scheme: light;
+  scrollbar-color: rgb(34 36 44 / 0.35) transparent;
 }
 
 [data-theme="nuit"] {
-  --fond: #121317;
-  --papier: #1d1e24;
-  --creux: #282a32;
-  --encre: #eeefe9;
-  --gris: #a4a7ad;
-  --trait: rgb(238 239 233 / 0.15);
-  --bic: #9dabff;
-  --rouge: #ff8d82;
+  --fond: #1a1c22;
+  --papier: #22252d;
+  --creux: #2d313b;
+  --encre: #e6e9ee;
+  --gris: #a2a8b4;
+  --trait: rgb(230 233 238 / 0.13);
+  --bic: #a9b6ff;
+  --rouge: #ff9a8f;
+  --contour: #0b0c10;
+  --haut: rgb(255 255 255 / 0.07);
+  --bas: rgb(0 0 0 / 0.28);
+  --voile: rgb(26 28 34 / 0.13);
   color-scheme: dark;
+  scrollbar-color: rgb(230 233 238 / 0.28) transparent;
 }
 
 @theme inline {
@@ -40,7 +50,8 @@
   --color-trait: var(--trait);
   --color-bic: var(--bic);
   --color-rouge: var(--rouge);
-  --color-toner: #1b1c22;
+  --color-contour: var(--contour);
+  --color-toner: #22242c;
   --font-titre: var(--f-titre), ui-monospace, monospace;
   --font-texte: var(--f-texte), system-ui, sans-serif;
 }
@@ -49,6 +60,8 @@
   --animate-scan: scan 1.1s linear infinite;
   --animate-tampon: tampon 0.22s steps(4) both;
   --animate-monter: monter 0.28s steps(6) both;
+  --animate-saut: saut 0.26s steps(5);
+  --animate-fondu: fondu 0.16s linear;
 
   @keyframes scan {
     from { transform: translateY(-100%); }
@@ -61,15 +74,24 @@
   @keyframes monter {
     from { transform: translateY(16px); opacity: 0; }
   }
+  @keyframes saut {
+    40% { transform: translateY(-5px); }
+    70% { transform: translateY(1px); }
+  }
+  @keyframes fondu {
+    from { opacity: 0; }
+  }
 }
 
-/* Contour à coins « pixel » : quatre ombres décalées, donc aucun coût de mise en page. */
+/* Contour à coins « pixel » et arêtes de bouton : des ombres sans flou, donc presque gratuites. */
 @utility bord {
   box-shadow:
-    0 -2px 0 0 var(--bord, var(--color-toner)),
-    0 2px 0 0 var(--bord, var(--color-toner)),
-    -2px 0 0 0 var(--bord, var(--color-toner)),
-    2px 0 0 0 var(--bord, var(--color-toner));
+    0 -2px 0 0 var(--contour),
+    0 2px 0 0 var(--contour),
+    -2px 0 0 0 var(--contour),
+    2px 0 0 0 var(--contour),
+    inset 0 2px 0 0 var(--haut),
+    inset 0 -2px 0 0 var(--bas);
 }
 
 @utility sans-barre {
@@ -77,6 +99,7 @@
 }
 
 @layer base {
+  * { scrollbar-width: thin; }
   body {
     background: var(--fond);
     color: var(--encre);
@@ -85,36 +108,135 @@
   }
   button, a { cursor: pointer; touch-action: manipulation; }
   :focus-visible { outline: 3px solid var(--bic); outline-offset: 3px; }
-  .feuille { contain: strict; box-shadow: 0 0 0 2px rgb(27 28 34 / 0.18); }
+  ::selection { background: #f6d44b; color: #22242c; }
+  .feuille { contain: strict; box-shadow: 0 0 0 2px var(--trait); }
+  .feuille::after, .voile::after { content: ""; position: absolute; inset: 0; background: var(--voile); pointer-events: none; }
 }
 
-/* --- Intro : la lampe passe, le nom se copie, les feuilles sortent --- */
+/* --- Intro : la ronde des dossiers, le choc des deux semestres, puis l'accueil se pose --- */
+/* `intro-ronde` et `intro-face` tournent en sens inverse au même rythme : chaque dossier reste de face. */
 
-@keyframes intro-faisceau { to { transform: translateX(90px); } }
-@keyframes intro-revele { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes intro-lueur { from { transform: translateX(0); } to { transform: translateX(calc(100cqw * 0.7)); } }
-@keyframes intro-eteint { to { opacity: 0; } }
-@keyframes intro-feuille { from { transform: translateY(-24px); } to { transform: translateY(0); } }
-@keyframes intro-papier { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes intro-fin { to { visibility: hidden; } }
-
-.intro-faisceau { animation: intro-faisceau 0.8s steps(22) 0.15s both; }
-.intro-revele { animation: intro-revele 0.8s steps(22) 0.15s both; }
-.intro-lueur {
-  animation:
-    intro-lueur 0.8s steps(22) 0.15s both,
-    intro-eteint 0.12s steps(2) 0.93s forwards;
-}
-.intro-feuille { animation: intro-feuille 0.32s steps(7) both; }
-.intro-papier { animation: intro-papier 0.34s steps(9) 1.75s both; }
-.intro { animation: intro-fin 0s 2.1s forwards; }
 [data-intro="non"] .intro { display: none; }
 
-/* --- Passage d'une vue à l'autre --- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-intro="non"]) {
+    --t-choc: 2s;
 
+    .intro-scene {
+      --taille: 25vw; --rayon: 50vw; --pente: -62deg;
+      perspective: 150vw;
+      animation: intro-fin 0s 2.3s forwards;
+    }
+    .intro-3d { transform-style: preserve-3d; }
+    .intro-nom { font-size: 34vw; animation: intro-broye-y 0.5s linear calc(var(--t-choc) - 0.5s) both; }
+    .intro-lettre {
+      text-shadow: 0 0.035em #f6d44b, 0 0.07em #f29fb4, 0 0.105em #8ec9ec, 0 0.14em #2b3fd0;
+      animation: intro-lettre 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 0.055s) both;
+    }
+    .intro-plongee { animation: intro-ouvre 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s both, intro-plonge 0.6s cubic-bezier(0.6, 0, 0.9, 0.5) calc(var(--t-choc) - 0.5s) forwards; }
+    .intro-ronde { animation: intro-ronde 2.4s cubic-bezier(0.2, 0.55, 0.6, 0.75) 0.2s both; }
+    .intro-place, .intro-face { transform-origin: 0 0; }
+    .intro-place { transform: rotateY(calc(var(--i) * 30deg)) translateZ(var(--rayon)); }
+    .intro-face { animation: intro-face 2.4s cubic-bezier(0.2, 0.55, 0.6, 0.75) 0.2s both; }
+    .intro-dossier {
+      width: var(--taille); max-width: none;
+      transform: rotateX(calc(var(--pente) * -1)) translate(-50%, -50%);
+      transform-origin: 0 0;
+    }
+    .intro-nuit { animation: intro-fin 0s 2.35s forwards; }
+
+    .arr-s1 { animation: intro-haut 0.5s linear calc(var(--t-choc) - 0.5s) both; }
+    .arr-s2 { animation: intro-bas 0.5s linear calc(var(--t-choc) - 0.5s) both; }
+    .arr-choc { animation: intro-choc 0.3s steps(1) var(--t-choc); }
+    .arr-tete { animation: intro-tete 0.24s steps(6) calc(var(--t-choc) - 0.2s) both; }
+    .arr-pied { animation: intro-pied 0.24s steps(6) calc(var(--t-choc) - 0.2s) both; }
+    .arr-numero { transform-origin: 30% 60%; animation: intro-numero 0.26s cubic-bezier(0.3, 0, 0.6, 1) calc(var(--t-choc) + 0.02s) both; }
+    .arr-dossier { animation: intro-pose 0.42s cubic-bezier(0.3, 0.2, 0.7, 1) calc(var(--t-choc) + var(--i) * 0.06s) both; }
+
+    /* appareil modeste : les lettres et les ramettes suffisent */
+    &[data-leger] .intro-plongee { display: none; }
+
+    @media (orientation: landscape) {
+      .intro-scene { --taille: 14vw; --rayon: 38vw; --pente: -20deg; perspective: 95vw; }
+      .intro-nom { font-size: 22vw; }
+    }
+    @media (min-width: 64rem) {
+      .intro-nom { animation-name: intro-broye-x; }
+      .arr-s1 { animation-name: intro-gauche; }
+      .arr-s2 { animation-name: intro-droite; }
+    }
+  }
+}
+
+@keyframes intro-fin { to { visibility: hidden; } }
+@keyframes intro-lettre {
+  from { transform: translateY(-75vh) rotate(calc((var(--i) - 3) * 14deg)); }
+  62% { transform: translateY(0) scale(1.16, 0.74); }
+  80% { transform: translateY(-5%) scale(0.95, 1.07); }
+  to { transform: none; }
+}
+@keyframes intro-ouvre { from { transform: rotateX(var(--pente)) scale3d(0, 0, 0); } to { transform: rotateX(var(--pente)) scale3d(1, 1, 1); } }
+@keyframes intro-plonge { from { transform: rotateX(var(--pente)) scale3d(1, 1, 1); } to { transform: translateZ(150vw) rotateX(var(--pente)) scale3d(2.4, 2.4, 2.4); } }
+@keyframes intro-ronde { from { transform: rotateY(-160deg); } to { transform: rotateY(290deg); } }
+@keyframes intro-face {
+  from { transform: rotateY(calc(var(--i) * -30deg + 160deg)); }
+  to { transform: rotateY(calc(var(--i) * -30deg - 290deg)); }
+}
+@keyframes intro-broye-x { 50% { transform: none; } to { transform: scaleX(0); } }
+@keyframes intro-broye-y { 86% { transform: none; } to { transform: scaleY(0); } }
+@keyframes intro-gauche { from { transform: translateX(-100%); } 50% { transform: translateX(-70%); } }
+@keyframes intro-droite { from { transform: translateX(100%); } 50% { transform: translateX(70%); } }
+@keyframes intro-haut { from { transform: translateY(-160%); } 50% { transform: translateY(-110%); } }
+@keyframes intro-bas { from { transform: translateY(160%); } 50% { transform: translateY(110%); } }
+@keyframes intro-tete { from { transform: translateY(-100%); } }
+@keyframes intro-pied { from { transform: translateY(100%); } }
+@keyframes intro-choc {
+  0% { transform: translate(-7px, 5px); }
+  25% { transform: translate(6px, -4px); }
+  50% { transform: translate(-3px, 2px); }
+  75% { transform: translate(2px, 0); }
+  100% { transform: none; }
+}
+@keyframes intro-numero { from { transform: scale(2.6); opacity: 0; } 1% { opacity: 1; } 70% { transform: scale(0.94); } }
+@keyframes intro-pose {
+  from { transform: translateY(calc(-100cqh - 200%)) scale(2.2) rotate(calc((var(--i) - 2.5) * 9deg)); }
+  66% { transform: scale(1.12, 0.8); }
+  84% { transform: translateY(-4%) scale(0.97, 1.05); }
+  to { transform: none; }
+}
+
+/* --- Passage d'une vue à l'autre : le dossier ou la feuille ouverte se déplace --- */
+
+[data-vt] { view-transition-class: vignette; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; }
-::view-transition-group(.vignette) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-group(.vignette) { animation-duration: 0.34s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 ::view-transition-old(.vignette), ::view-transition-new(.vignette) { height: 100%; }
+
+/* --- Jour et nuit : le soleil passe sur la page comme la lampe d'un copieur --- */
+
+.horizon { display: none; }
+[data-bascule] .horizon {
+  view-transition-name: horizon;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 14rem;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#fdfbd8 0 0) 0 50% / 100% 8px no-repeat,
+    conic-gradient(#fdfbd8 25%, #0000 0 50%, #fdfbd8 0 75%, #0000 0) 0 calc(50% - 8px) / 8px 8px repeat-x,
+    conic-gradient(#fdfbd8 25%, #0000 0 50%, #fdfbd8 0 75%, #0000 0) 0 calc(50% + 8px) / 8px 8px repeat-x;
+}
+[data-bascule]::view-transition-old(root) { animation: none; }
+[data-bascule]::view-transition-new(root) { animation: rideau 0.75s cubic-bezier(0.45, 0.05, 0.4, 1) both; }
+[data-bascule]::view-transition-new(horizon) { animation: soleil 0.75s cubic-bezier(0.45, 0.05, 0.4, 1) both; }
+[data-bascule="jour"]::view-transition-new(root) { animation-name: rideau-leve; }
+[data-bascule="jour"]::view-transition-new(horizon) { animation-name: soleil-leve; }
+
+@keyframes rideau { from { clip-path: inset(0 0 calc(100% + 7rem)); } to { clip-path: inset(0 0 -7rem); } }
+@keyframes rideau-leve { from { clip-path: inset(calc(100% + 7rem) 0 0); } to { clip-path: inset(-7rem 0 0); } }
+@keyframes soleil { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+@keyframes soleil-leve { from { transform: translateY(100vh); } to { transform: translateY(-100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
