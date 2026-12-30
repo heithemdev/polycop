@@ -1,0 +1,19 @@
+{
+  "name": "@repo/atelier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fabrique les PDF de Polycop (transcriptions et fiches) depuis du Markdown",
+  "scripts": {
+    "pdf": "node --experimental-strip-types --disable-warning=ExperimentalWarning build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/jersey-15": "^6.0.0",
+    "@viz-js/viz": "^3.32.0",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.5",
+    "markdown-it": "^15.2.2",
+    "puppeteer-core": "^26.3.0"
+  }
+}

@@ -1,0 +1,122 @@
+/* app/globals.css */
+/* Tailwind, jetons de design et animations partagées. */
+/* Linked files: app/layout.tsx. */
+/* Do not put component UI styling here. Keep UI styling inside component className values. */
+
+@import "tailwindcss";
+
+@custom-variant nuit (&:where([data-theme="nuit"], [data-theme="nuit"] *));
+
+:root {
+  --fond: #dfe2dc;
+  --papier: #fbfcf9;
+  --creux: #eceee8;
+  --encre: #1b1c22;
+  --gris: #565961;
+  --trait: rgb(27 28 34 / 0.14);
+  --bic: #2b3fd0;
+  --rouge: #b8261f;
+  color-scheme: light;
+}
+
+[data-theme="nuit"] {
+  --fond: #121317;
+  --papier: #1d1e24;
+  --creux: #282a32;
+  --encre: #eeefe9;
+  --gris: #a4a7ad;
+  --trait: rgb(238 239 233 / 0.15);
+  --bic: #9dabff;
+  --rouge: #ff8d82;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fond: var(--fond);
+  --color-papier: var(--papier);
+  --color-creux: var(--creux);
+  --color-encre: var(--encre);
+  --color-gris: var(--gris);
+  --color-trait: var(--trait);
+  --color-bic: var(--bic);
+  --color-rouge: var(--rouge);
+  --color-toner: #1b1c22;
+  --font-titre: var(--f-titre), ui-monospace, monospace;
+  --font-texte: var(--f-texte), system-ui, sans-serif;
+}
+
+@theme {
+  --animate-scan: scan 1.1s linear infinite;
+  --animate-tampon: tampon 0.22s steps(4) both;
+  --animate-monter: monter 0.28s steps(6) both;
+
+  @keyframes scan {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(1000%); }
+  }
+  @keyframes tampon {
+    from { transform: rotate(-12deg) scale(2.2); opacity: 0; }
+    to { transform: rotate(-12deg) scale(1); opacity: 1; }
+  }
+  @keyframes monter {
+    from { transform: translateY(16px); opacity: 0; }
+  }
+}
+
+/* Contour à coins « pixel » : quatre ombres décalées, donc aucun coût de mise en page. */
+@utility bord {
+  box-shadow:
+    0 -2px 0 0 var(--bord, var(--color-toner)),
+    0 2px 0 0 var(--bord, var(--color-toner)),
+    -2px 0 0 0 var(--bord, var(--color-toner)),
+    2px 0 0 0 var(--bord, var(--color-toner));
+}
+
+@utility sans-barre {
+  scrollbar-width: none;
+}
+
+@layer base {
+  body {
+    background: var(--fond);
+    color: var(--encre);
+    font-family: var(--font-texte);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--bic); outline-offset: 3px; }
+  .feuille { contain: strict; box-shadow: 0 0 0 2px rgb(27 28 34 / 0.18); }
+}
+
+/* --- Intro : la lampe passe, le nom se copie, les feuilles sortent --- */
+
+@keyframes intro-faisceau { to { transform: translateX(90px); } }
+@keyframes intro-revele { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes intro-lueur { from { transform: translateX(0); } to { transform: translateX(calc(100cqw * 0.7)); } }
+@keyframes intro-eteint { to { opacity: 0; } }
+@keyframes intro-feuille { from { transform: translateY(-24px); } to { transform: translateY(0); } }
+@keyframes intro-papier { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes intro-fin { to { visibility: hidden; } }
+
+.intro-faisceau { animation: intro-faisceau 0.8s steps(22) 0.15s both; }
+.intro-revele { animation: intro-revele 0.8s steps(22) 0.15s both; }
+.intro-lueur {
+  animation:
+    intro-lueur 0.8s steps(22) 0.15s both,
+    intro-eteint 0.12s steps(2) 0.93s forwards;
+}
+.intro-feuille { animation: intro-feuille 0.32s steps(7) both; }
+.intro-papier { animation: intro-papier 0.34s steps(9) 1.75s both; }
+.intro { animation: intro-fin 0s 2.1s forwards; }
+[data-intro="non"] .intro { display: none; }
+
+/* --- Passage d'une vue à l'autre --- */
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; }
+::view-transition-group(.vignette) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(.vignette), ::view-transition-new(.vignette) { height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
